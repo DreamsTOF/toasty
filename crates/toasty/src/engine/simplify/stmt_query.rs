@@ -38,9 +38,17 @@ impl Simplify<'_> {
     /// select itself may still produce a row when it is an aggregate.
     pub(super) fn stmt_select_is_empty(&self, select: &stmt::Select) -> bool {
         // Only check table sources (lowered queries)
+
         let stmt::Source::Table(source_table) = &select.source else {
             return false;
         };
+
+        // Aggregates without grouping yield one row even over no records
+        // (a count of 0, a sum of NULL), so the database must run them.
+        if select.group_by.is_empty() && select.returning.as_project().is_some_and(reads_aggregate)
+        {
+            return false;
+        }
 
         // SQL-style predicates retain only true rows. A constant NULL
         // comparison (for example, a cleared relation key) also matches none.
@@ -89,4 +97,11 @@ impl Simplify<'_> {
             _ => false,
         }
     }
+}
+
+/// Whether a projection reads an aggregate of its own query.
+fn reads_aggregate(expr: &stmt::Expr) -> bool {
+    let mut found = false;
+    stmt::visit::for_each_expr(expr, |expr| found |= expr.is_aggregate());
+    found
 }

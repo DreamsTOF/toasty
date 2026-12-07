@@ -125,7 +125,8 @@ fn make_query(
         source: users_source(),
         filter,
         distinct: false,
-        group_by: None,
+        group_by: vec![],
+        having: None,
     };
     let mut query = stmt::Query::builder(select).build();
     query.order_by = order_by;
@@ -168,7 +169,8 @@ fn select_distinct() {
             source: users_source(),
             filter: Filter::ALL,
             distinct: true,
-            group_by: None,
+            group_by: vec![],
+            having: None,
         };
         stmt::Statement::Query(stmt::Query::builder(select).build())
     };
@@ -191,9 +193,8 @@ fn select_group_by() {
             source: users_source(),
             filter: Filter::ALL,
             distinct: false,
-            group_by: Some(stmt::GroupBy {
-                exprs: vec![col(0, 0)],
-            }),
+            group_by: vec![col(0, 0)],
+            having: None,
         };
         stmt::Statement::Query(stmt::Query::builder(select).build())
     };

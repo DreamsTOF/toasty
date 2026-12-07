@@ -136,7 +136,8 @@ fn derived_table(mut query: stmt::Query) -> stmt::Select {
         )),
         filter: stmt::Filter::default(),
         distinct: false,
-        group_by: None,
+        group_by: vec![],
+        having: None,
     }
 }
 

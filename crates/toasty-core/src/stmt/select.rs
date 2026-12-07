@@ -1,7 +1,9 @@
-use super::{Include, Node, Query, Returning, Source, SourceModel, Statement, Visit, VisitMut};
+use super::{
+    Expr, Include, Node, Query, Returning, Source, SourceModel, Statement, Visit, VisitMut,
+};
 use crate::{
     schema::db::TableId,
-    stmt::{ExprSet, Filter, GroupBy},
+    stmt::{ExprSet, Filter},
 };
 
 /// A `SELECT` expression within a query body.
@@ -39,10 +41,15 @@ pub struct Select {
     /// to distinct targets.
     pub distinct: bool,
 
-    /// The grouping, when the select aggregates its source rows. `None` for a
-    /// plain row-by-row select. See [`GroupBy`] for how grouping determines
-    /// the number of output rows.
-    pub group_by: Option<GroupBy>,
+    /// The grouping (`GROUP BY` clause). Empty when the query is not
+    /// grouped. Each expression is one grouping key; rows with equal keys
+    /// form one group, and the projection may read a key or an aggregate
+    /// over the group.
+    pub group_by: Vec<Expr>,
+
+    /// The filter applied to each group (`HAVING` clause). It may read the
+    /// grouping keys and aggregates over the group.
+    pub having: Option<Expr>,
 }
 
 impl Select {
@@ -54,15 +61,31 @@ impl Select {
             source: source.into(),
             filter: filter.into(),
             distinct: false,
-            group_by: None,
+            group_by: vec![],
+            having: None,
         }
     }
 
-    /// Returns `true` if the select is a scalar aggregate: an aggregate with
-    /// implicit grouping, which yields exactly one row even when no source
-    /// rows match.
+    /// Returns `true` if the select groups its rows (`GROUP BY`) or filters
+    /// groups (`HAVING`).
+    pub fn is_grouped(&self) -> bool {
+        !self.group_by.is_empty() || self.having.is_some()
+    }
+
+    /// Returns `true` if the select is a scalar aggregate: it reads one or
+    /// more aggregate functions with no grouping keys, so it yields exactly
+    /// one row even when no source rows match.
     pub fn is_scalar_aggregate(&self) -> bool {
-        self.group_by.as_ref().is_some_and(GroupBy::is_implicit)
+        if !self.group_by.is_empty() {
+            return false;
+        }
+        let mut found = false;
+        let expr = match &self.returning {
+            Returning::Project(expr) | Returning::Expr(expr) => expr,
+            _ => return false,
+        };
+        crate::stmt::visit::for_each_expr(expr, |expr| found |= expr.is_aggregate());
+        found
     }
 
     /// Adds an association include to the returning clause.

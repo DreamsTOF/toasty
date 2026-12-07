@@ -184,7 +184,8 @@ fn transpose_insert_unnest(
         source,
         filter: stmt::Filter::ALL,
         distinct: false,
-        group_by: None,
+        group_by: vec![],
+        having: None,
     }));
 }
 

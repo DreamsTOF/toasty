@@ -258,7 +258,8 @@ fn insert_unnest(returning: Option<Returning>) -> stmt::Statement {
         ])),
         filter: Filter::ALL,
         distinct: false,
-        group_by: None,
+        group_by: vec![],
+        having: None,
     });
 
     Insert {
@@ -280,7 +281,8 @@ fn select_unnest_expression() {
         }),
         filter: Filter::ALL,
         distinct: false,
-        group_by: None,
+        group_by: vec![],
+        having: None,
     };
     expect![[r#"SELECT unnest($1) AS column1;"#]].assert_eq(&render(
         Flavor::Postgresql,

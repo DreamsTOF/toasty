@@ -113,6 +113,23 @@ impl<T> Expr<T> {
         let rhs = rhs.into_expr().untyped;
         Expr::from_untyped(stmt::Expr::le(self.untyped, rhs))
     }
+
+    /// Produce an ascending ordering expression for this value, such as an
+    /// aggregate or the value of a related record.
+    pub fn asc(self) -> stmt::OrderByExpr {
+        stmt::OrderByExpr {
+            expr: self.untyped,
+            order: Some(stmt::Direction::Asc),
+        }
+    }
+
+    /// Produce a descending ordering expression for this value.
+    pub fn desc(self) -> stmt::OrderByExpr {
+        stmt::OrderByExpr {
+            expr: self.untyped,
+            order: Some(stmt::Direction::Desc),
+        }
+    }
 }
 
 impl<T> Expr<List<T>> {

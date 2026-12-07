@@ -114,7 +114,8 @@ fn select_id_from_users() -> stmt::Query {
         source,
         filter: Filter::ALL,
         distinct: false,
-        group_by: None,
+        group_by: vec![],
+        having: None,
     };
     stmt::Query::builder(select).build()
 }
@@ -217,7 +218,8 @@ fn select_with_single_cte() {
         source: outer_source,
         filter: Filter::ALL,
         distinct: false,
-        group_by: None,
+        group_by: vec![],
+        having: None,
     };
     let stmt = stmt::Statement::Query(
         stmt::Query::builder(outer_select)
@@ -249,7 +251,8 @@ fn select_with_multiple_ctes() {
         source: outer_source,
         filter: Filter::ALL,
         distinct: false,
-        group_by: None,
+        group_by: vec![],
+        having: None,
     };
     let stmt = stmt::Statement::Query(
         stmt::Query::builder(outer_select)
@@ -293,7 +296,8 @@ fn select_from_derived_subquery() {
         source: outer_source,
         filter: Filter::ALL,
         distinct: false,
-        group_by: None,
+        group_by: vec![],
+        having: None,
     };
     let stmt = stmt::Statement::Query(stmt::Query::builder(outer_select).build());
 
@@ -318,7 +322,8 @@ fn select_users_with_filter(filter: Expr) -> stmt::Statement {
         source,
         filter: Filter::new(filter),
         distinct: false,
-        group_by: None,
+        group_by: vec![],
+        having: None,
     };
     stmt::Statement::Query(stmt::Query::builder(select).build())
 }

@@ -53,14 +53,18 @@ pub async fn count_with_filter(t: &mut Test) -> Result<()> {
 }
 
 #[driver_test(requires(sql), scenario(crate::scenarios::two_models))]
-pub async fn count_with_contradictory_filter(t: &mut Test) -> Result<()> {
+pub async fn count_with_a_filter_known_to_match_nothing(t: &mut Test) -> Result<()> {
     let mut db = setup(t).await;
 
-    toasty::create!(User::[{ name: "a" }]).exec(&mut db).await?;
+    toasty::create!(User::[{ name: "a" }, { name: "b" }])
+        .exec(&mut db)
+        .await?;
 
+    // An empty `IN` list matches no record before the query runs; the count
     t.log().clear();
-    let name = User::fields().name();
-    let count = User::filter(name.clone().eq("a").and(name.eq("b")))
+
+    // is still answered, and it is zero.
+    let count = User::filter(User::fields().name().in_list(Vec::<String>::new()))
         .count()
         .exec(&mut db)
         .await?;

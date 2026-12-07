@@ -639,17 +639,13 @@ impl ToSql for &stmt::Select {
         if source_table.from.is_empty() {
             fmt!(f, select self.returning)
         } else {
-            fmt!(f, select self.returning " FROM " self.source self.filter self.group_by);
-        }
-    }
-}
-
-impl ToSql for &stmt::GroupBy {
-    fn to_sql(self, f: &mut super::Formatter<'_>) {
-        // Implicit grouping has no `GROUP BY` clause: an aggregate in the
-        // select list groups all rows on every dialect.
-        if !self.is_implicit() {
-            fmt!(f, " GROUP BY " Comma(&self.exprs));
+            fmt!(f, select self.returning " FROM " self.source self.filter);
+            if !self.group_by.is_empty() {
+                fmt!(f, " GROUP BY " Comma(&self.group_by));
+            }
+            if let Some(having) = &self.having {
+                fmt!(f, " HAVING " having);
+            }
         }
     }
 }
