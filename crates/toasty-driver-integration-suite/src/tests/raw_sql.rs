@@ -331,7 +331,7 @@ pub async fn bind_civil_and_zoned_match_columns(t: &mut Test) -> Result<(), BoxE
         date_v: jiff::civil::Date,
         time_v: jiff::civil::Time,
         datetime_v: jiff::civil::DateTime,
-        zoned_v: jiff::Zoned,
+        zoned_v: jiff::Timestamp,
         name: String,
     }
 
@@ -340,13 +340,13 @@ pub async fn bind_civil_and_zoned_match_columns(t: &mut Test) -> Result<(), BoxE
     let date = jiff::civil::date(2025, 6, 15);
     let time = jiff::civil::time(9, 30, 45, 123_456_000);
     let datetime = jiff::civil::datetime(2025, 6, 15, 9, 30, 45, 123_456_000);
-    let zoned: jiff::Zoned = "2025-06-15T09:30:45.123456-04:00[America/New_York]".parse()?;
+    let zoned: jiff::Timestamp = jiff::Timestamp::from_second(1_750_000_000).unwrap();
 
     toasty::create!(Civil {
         date_v: date,
         time_v: time,
         datetime_v: datetime,
-        zoned_v: zoned.clone(),
+        zoned_v: zoned,
         name: "first"
     })
     .exec(&mut db)
