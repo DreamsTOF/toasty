@@ -104,7 +104,6 @@ struct ResetItem {
     id: i64,
 
     name: String,
-
 }
 
 /// Two `Db`s on one file in rollback-journal mode, each with a single pooled
